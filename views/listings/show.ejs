@@ -122,3 +122,30 @@
                         </div>
                     </div>
     </div>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<h4 class="mt-4">Where you'll be</h4>
+<div id="map" style="height: 350px;" class="mb-4"
+    data-place="<%= listing.location %>, <%= listing.country %>"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    (async () => {
+        const box = document.getElementById("map");
+        try {
+            const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q="
+                + encodeURIComponent(box.dataset.place);
+            const data = await (await fetch(url)).json();
+            if (!data.length) throw new Error("not found");
+
+            const point = [Number(data[0].lat), Number(data[0].lon)];
+            const map = L.map(box).setView(point, 11);
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: "&copy; OpenStreetMap contributors",
+            }).addTo(map);
+            L.marker(point).addTo(map);
+        } catch (e) {
+            box.textContent = "Map not available for this location.";
+        }
+    })();
+</script>
