@@ -1,0 +1,13 @@
+ <% layout("/layouts/boilerplate") %>
+<h3>My Bookings</h3>
+ <% if (!bookings.length) { %> <p>No bookings yet.</p> <% } %>
+ <% for (let b of bookings) { %>
+     <div class="border rounded p-3 mb-3">
+         <h5><%= b.listing ? b.listing.title : "Listing removed" %></h5>
+         <p><%= b.checkIn.toDateString() %> - <%= b.checkOut.toDateString() %></p>
+         <p>Total: &#8377;<%= b.totalPrice %></p>
+         <form method="POST" action="/bookings/<%= b._id %>?_method=DELETE">
+            <button class="btn btn-danger btn-sm">Cancel</button>
+         </form>
+     </div>
+ <% } %>

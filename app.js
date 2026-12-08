@@ -93,6 +93,8 @@ app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/", userRouter);
 
+const bookingRouter = require("./routes/booking.js");   
+app.use("/", bookingRouter);                           
 
 app.all(/(.*)/, (req, res, next) => {
     next(new ExpressError(404, "page not found !"));

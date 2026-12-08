@@ -3,11 +3,26 @@ const Review = require("./models/review");
 const ExpressError = require("./utils/ExpressError.js");
 const { listingSchema, reviewSchema } = require("./schema.js");
 
+// module.exports.isLoggedIn = (req, res, next) => {
+
+//     if (!req.isAuthenticated()) {
+
+//         req.session.redirectUrl = req.originalUrl;
+//         req.flash("error", "you must be logged in!");
+//         return res.redirect("/login");
+//     }
+//     next();
+// };
 module.exports.isLoggedIn = (req, res, next) => {
-
     if (!req.isAuthenticated()) {
-
-        req.session.redirectUrl = req.originalUrl;
+        if (req.method === "GET") {
+            req.session.redirectUrl = req.originalUrl;
+        } else if (req.params.id) {
+            // form submit था, तो login के बाद उसी listing पर लौटें
+            req.session.redirectUrl = `/listings/${req.params.id}`;
+        } else {
+            req.session.redirectUrl = "/listings";
+        }
         req.flash("error", "you must be logged in!");
         return res.redirect("/login");
     }
