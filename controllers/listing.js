@@ -3,11 +3,37 @@ const { listingSchema } = require("../schema.js");
 const categories = require("../utils/categories.js");
 
 
+// module.exports.index = async (req, res) => {
+//     const { category } = req.query;
+//     const filter = category ? { category } : {};
+//     const allListings = await Listing.find(filter);
+//     res.render("listings/index.ejs", { allListings, categories, selectedCategory: category || "" });
+// };
+
 module.exports.index = async (req, res) => {
     const { category } = req.query;
+    const q = String(req.query.q || "").trim();
+    const limit = 12;
+
     const filter = category ? { category } : {};
-    const allListings = await Listing.find(filter);
-    res.render("listings/index.ejs", { allListings, categories, selectedCategory: category || "" });
+    if (q) {
+        const safe = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(safe, "i");
+        filter.$or = [{ title: regex }, { location: regex }, { country: regex }];
+    }
+
+    const total = await Listing.countDocuments(filter);
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const page = Math.min(totalPages, Math.max(1, parseInt(req.query.page) || 1));
+
+    const allListings = await Listing.find(filter)
+        .sort({ _id: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit);
+
+    res.render("listings/index.ejs", {
+        allListings, categories, selectedCategory: category || "", q, page, totalPages,
+    });
 };
 
 module.exports.renderNewForm = (req, res) => {
