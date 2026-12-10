@@ -18,7 +18,6 @@ module.exports.isLoggedIn = (req, res, next) => {
         if (req.method === "GET") {
             req.session.redirectUrl = req.originalUrl;
         } else if (req.params.id) {
-            // form submit था, तो login के बाद उसी listing पर लौटें
             req.session.redirectUrl = `/listings/${req.params.id}`;
         } else {
             req.session.redirectUrl = "/listings";
